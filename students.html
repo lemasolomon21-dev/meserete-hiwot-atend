@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#075985">
+  <title>ተማሪዎች - መሰረተ ሕይወት ሰንበት ት/ቤት</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    .form-card {
+      background: #fff;
+      padding: 1rem;
+      border-radius: 12px;
+      margin-bottom: 1.25rem;
+      box-shadow: 0 2px 6px rgba(2, 132, 199, 0.08);
+      border-top: 4px solid var(--primary);
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+    }
+    .form-group { margin-bottom: 0.75rem; }
+    .form-group label {
+      display: block;
+      font-size: 0.85rem;
+      margin-bottom: 0.25rem;
+      font-weight: 700;
+      color: var(--navy);
+    }
+    .form-group input, .form-group select {
+      width: 100%;
+      padding: 0.65rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      background: #fff;
+    }
+    .photo-box {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      margin-bottom: 0.85rem;
+    }
+    .photo-preview {
+      width: 74px;
+      height: 74px;
+      border-radius: 10px;
+      object-fit: cover;
+      border: 2px solid var(--primary);
+      background: #f1f5f9;
+      flex-shrink: 0;
+    }
+    .notice {
+      display: none;
+      margin-bottom: 1rem;
+      padding: 0.7rem 0.9rem;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      background: #fef3c7;
+      color: #92400e;
+    }
+    .filter-bar {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 0.5rem;
+      margin-bottom: 0.75rem;
+    }
+    .filter-bar input, .filter-bar select {
+      padding: 0.55rem 0.65rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      background: #fff;
+    }
+    .student-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.75rem;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .student-item:last-child { border-bottom: none; }
+    .student-left {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      min-width: 0;
+    }
+    .student-thumb {
+      width: 48px;
+      height: 48px;
+      border-radius: 8px;
+      object-fit: cover;
+      border: 1px solid #cbd5e1;
+      flex-shrink: 0;
+      background: #f1f5f9;
+    }
+    .student-meta { font-size: 0.78rem; color: #475569; line-height: 1.35; }
+    .student-actions { display: flex; flex-wrap: wrap; gap: 0.25rem; justify-content: flex-end; }
+    .btn-small {
+      padding: 0.38rem 0.6rem;
+      font-size: 0.78rem;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+    .btn-qr { background: var(--primary); color: #fff; }
+    .btn-edit { background: var(--navy); color: #fff; }
+    .btn-del { background: var(--danger); color: #fff; }
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.7);
+      justify-content: center;
+      align-items: center;
+      padding: 1rem;
+      z-index: 1200;
+    }
+    .modal-content {
+      background: #fff;
+      padding: 1.15rem;
+      border-radius: 14px;
+      text-align: center;
+      max-width: 340px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .id-card {
+      border: 2px solid var(--primary);
+      border-radius: 12px;
+      padding: 0.9rem;
+      background: linear-gradient(180deg, #e0f2fe 0%, #ffffff 32%);
+      margin: 0 0 0.9rem;
+    }
+    .id-photo {
+      width: 72px;
+      height: 72px;
+      border-radius: 10px;
+      object-fit: cover;
+      border: 2px solid var(--primary);
+      margin: 0.35rem auto;
+      display: block;
+    }
+    .id-card-header { font-size: 0.85rem; font-weight: 800; color: var(--navy); }
+    .id-card-sub { font-size: 0.72rem; color: var(--primary); font-weight: 700; margin-bottom: 0.35rem; }
+    #qrcode { display: flex; justify-content: center; margin: 0.65rem 0 0.2rem; }
+    @media print {
+      body * { visibility: hidden; }
+      #qr-modal, #qr-modal * { visibility: visible; }
+      #qr-modal { position: static; background: none; padding: 0; }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="main-nav" aria-label="ዋና ምናሌ">
+  <div class="nav-inner">
+    <a class="nav-brand" href="index.html"><span class="brand-mark">✝</span><span>መሰረተ ሕይወት</span></a>
+    <button class="nav-toggle" type="button" aria-label="ምናሌ ክፈት" aria-expanded="false" aria-controls="primary-links">
+      <span></span><span></span><span></span>
+    </button>
+    <div class="nav-links" id="primary-links">
+      <a href="index.html" class="nav-item "><span>⌂</span> መነሻ</a>
+      <a href="scan.html" class="nav-item "><span>▦</span> ስካን</a>
+      <a href="students.html" class="nav-item active"><span>♙</span> ተማሪዎች</a>
+      <a href="reports.html" class="nav-item "><span>▤</span> ሪፖርት</a>
+    </div>
+  </div>
+</nav>
+
+  <header class="top-bar">
+    <div class="header-content">
+      <div class="logo-container">
+        <img src="assets/logo.png" alt="መሰረተ ሕይወት ሰንበት ት/ቤት አርማ" class="church-logo">
+      </div>
+      <div class="header-text">
+        <h2>መሰረተ ሕይወት ሰንበት ት/ቤት</h2>
+        <h1>የተማሪዎች መመዝገቢያ</h1>
+        <p>ሙሉ መረጃ ይመዝግቡ እና QR መታወቂያ ያግኙ</p>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="storage-notice" class="notice"></div>
+
+    <section class="form-card">
+      <h2 id="form-title" style="font-size: 1.05rem; margin-bottom: 0.75rem; color: var(--navy);">➕ አዲስ ተማሪ መዝግብ</h2>
+      <form id="student-form">
+        <input type="hidden" id="edit-id">
+
+        <div class="photo-box">
+          <img id="photo-preview" class="photo-preview" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Crect width='80' height='80' fill='%23e2e8f0'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23475569' font-size='12'%3Eፎቶ%3C/text%3E%3C/svg%3E" alt="የተማሪ ፎቶ">
+          <div style="flex: 1;">
+            <label for="photo-input" class="btn btn-secondary" style="width: 100%; padding: 0.55rem; font-size: 0.85rem; cursor: pointer;">
+              📷 1. ፎቶ ምረጥ / አንሳ
+            </label>
+            <input type="file" id="photo-input" accept="image/*" style="display: none;">
+            <button type="button" id="clear-photo-btn" class="btn-small" style="margin-top: 0.35rem; background: #e2e8f0; color: #0f172a;">ፎቶ አጽዳ</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="fullName">2. ሙሉ ስም</label>
+          <input type="text" id="fullName" placeholder="ለምሳሌ፡ አበበ ከበደ" required>
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="age">3. እድሜ</label>
+            <input type="number" id="age" min="1" max="120" placeholder="ለምሳሌ፡ 16" required>
+          </div>
+          <div class="form-group">
+            <label for="gender">4. ጾታ</label>
+            <select id="gender" required>
+              <option value="ወንድ">ወንድ</option>
+              <option value="ሴት">ሴት</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="studentClass">5. ክፍል</label>
+          <select id="studentClass" required>
+            <option value="ቤተ-ቅዱሳን (1)">ቤተ-ቅዱሳን (1)</option>
+            <option value="ፍኖተ-ፅድቅ (2)">ፍኖተ-ፅድቅ (2)</option>
+            <option value="ቤተ-ይድራስ (3)">ቤተ-ይድራስ (3)</option>
+            <option value="መራኄ ብርሃን (4)">መራኄ ብርሃን (4)</option>
+            <option value="ቤተ-ሊባኖስ (5)">ቤተ-ሊባኖስ (5)</option>
+            <option value="ቤተ-ጎልጎታ (6)">ቤተ-ጎልጎታ (6)</option>
+            <option value="ቀዳማይ (7)">ቀዳማይ (7)</option>
+            <option value="ካልዓይ (8)">ካልዓይ (8)</option>
+            <option value="ሣልሳይ (9)">ሣልሳይ (9)</option>
+            <option value="ራብዓይ (10)">ራብዓይ (10)</option>
+            <option value="ሃምሳይ (11)">ሃምሳይ (11)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="baptismName">6. የክርስትና ስም</label>
+          <input type="text" id="baptismName" placeholder="ለምሳሌ፡ ወልደ ገብርኤል">
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="fatherPhone">7. የአባት ስልክ</label>
+            <input type="tel" id="fatherPhone" placeholder="09...">
+          </div>
+          <div class="form-group">
+            <label for="motherPhone">የእናት ስልክ</label>
+            <input type="tel" id="motherPhone" placeholder="09...">
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 0.5rem;">
+          <button type="submit" id="submit-btn" class="btn btn-primary" style="flex: 1; cursor: pointer;">
+            ተማሪውን መዝግብ
+          </button>
+          <button type="button" id="cancel-edit-btn" class="btn btn-secondary" style="display: none; cursor: pointer;">
+            ሰርዝ
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <section class="recent-section">
+      <h2>የተመዘገቡ ተማሪዎች</h2>
+      <div class="filter-bar">
+        <input type="search" id="search-input" placeholder="በስም፣ በክርስትና ስም ወይም በID ፈልግ...">
+        <select id="filter-class">
+          <option value="ALL">ሁሉም ክፍሎች</option>
+          <option value="ቤተ-ቅዱሳን (1)">ቤተ-ቅዱሳን (1)</option>
+          <option value="ፍኖተ-ፅድቅ (2)">ፍኖተ-ፅድቅ (2)</option>
+          <option value="ቤተ-ይድራስ (3)">ቤተ-ይድራስ (3)</option>
+          <option value="መራኄ ብርሃን (4)">መራኄ ብርሃን (4)</option>
+          <option value="ቤተ-ሊባኖስ (5)">ቤተ-ሊባኖስ (5)</option>
+          <option value="ቤተ-ጎልጎታ (6)">ቤተ-ጎልጎታ (6)</option>
+          <option value="ቀዳማይ (7)">ቀዳማይ (7)</option>
+          <option value="ካልዓይ (8)">ካልዓይ (8)</option>
+          <option value="ሣልሳይ (9)">ሣልሳይ (9)</option>
+          <option value="ራብዓይ (10)">ራብዓይ (10)</option>
+          <option value="ሃምሳይ (11)">ሃምሳይ (11)</option>
+        </select>
+      </div>
+      <div id="student-list" class="recent-list">
+        <p class="empty-state" style="padding: 1rem;">ገና የተመዘገበ ተማሪ የለም።</p>
+      </div>
+    </section>
+
+    <section class="form-card" style="margin-top: 1.25rem;">
+      <h2 style="font-size: 1rem; margin-bottom: 0.5rem; color: var(--navy);">💾 የዳታ Backup እና Restore</h2>
+      <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+        <button type="button" id="backup-btn" class="btn btn-secondary" style="flex: 1; cursor: pointer;">Backup አውርድ (JSON)</button>
+        <label class="btn btn-primary" style="flex: 1; cursor: pointer; margin: 0;">
+          Restore አድርግ
+          <input type="file" id="restore-input" accept=".json" style="display: none;">
+        </label>
+      </div>
+    </section>
+  </main>
+
+  <div id="qr-modal" class="modal">
+    <div class="modal-content">
+      <div class="id-card">
+        <div class="id-card-header">መሰረተ ሕይወት ሰንበት ት/ቤት</div>
+        <div class="id-card-sub">የተማሪ መታወቂያ ካርድ</div>
+        <img id="modal-photo" class="id-photo" alt="ፎቶ">
+        <h3 id="modal-name" style="color: var(--text); font-size: 1rem;"></h3>
+        <p id="modal-baptism" style="color: var(--primary); font-size: 0.82rem; font-weight: 700;"></p>
+        <p id="modal-id" style="color: #475569; font-size: 0.82rem; margin-top: 0.15rem;"></p>
+        <p id="modal-class" style="color: var(--navy); font-size: 0.85rem; font-weight: 700;"></p>
+        <p id="modal-meta" style="color: #334155; font-size: 0.78rem;"></p>
+        <div id="qrcode"></div>
+      </div>
+      <div class="no-print" style="display: flex; gap: 0.5rem;">
+        <button type="button" id="print-btn" class="btn btn-primary" style="flex: 1; cursor: pointer;">🖨️ አትም</button>
+        <button type="button" id="close-modal-btn" class="btn btn-secondary" style="flex: 1; cursor: pointer;">ዝጋ</button>
+      </div>
+    </div>
+  </div>
+<script src="app.js"></script>
+  <script>
+    const DEFAULT_PHOTO = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Crect width='80' height='80' fill='%23e2e8f0'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23475569' font-size='12'%3Eፎቶ%3C/text%3E%3C/svg%3E";
+
+    const form = document.getElementById('student-form');
+    const formTitle = document.getElementById('form-title');
+    const submitBtn = document.getElementById('submit-btn');
+    const cancelEditBtn = document.getElementById('cancel-edit-btn');
+    const editIdInput = document.getElementById('edit-id');
+
+    const photoInput = document.getElementById('photo-input');
+    const photoPreview = document.getElementById('photo-preview');
+    const clearPhotoBtn = document.getElementById('clear-photo-btn');
+
+    const searchInput = document.getElementById('search-input');
+    const filterClassSelect = document.getElementById('filter-class');
+    const listEl = document.getElementById('student-list');
+    const modal = document.getElementById('qr-modal');
+    const qrContainer = document.getElementById('qrcode');
+    const noticeEl = document.getElementById('storage-notice');
+
+    let currentPhotoData = '';
+
+    function showNotice(msg) {
+      noticeEl.textContent = msg;
+      noticeEl.style.display = 'block';
+    }
+
+    function setPhotoPreview(dataUrl) {
+      currentPhotoData = dataUrl || '';
+      photoPreview.src = currentPhotoData || DEFAULT_PHOTO;
+    }
+
+    function compressImage(file, maxSize = 200, quality = 0.65) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = Math.min(1, maxSize / Math.max(img.width, img.height));
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.max(1, Math.round(img.width * scale));
+            canvas.height = Math.max(1, Math.round(img.height * scale));
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.onerror = reject;
+          img.src = reader.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    photoInput.addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      try {
+        const compressed = await compressImage(file);
+        setPhotoPreview(compressed);
+      } catch (_) {
+        showNotice('ፎቶውን ማስተካከል አልተቻለም፤ ያለ ፎቶ መመዝገብ ይችላሉ ወይም ሌላ ምስል ይሞክሩ።');
+      }
+    });
+
+    clearPhotoBtn.addEventListener('click', () => {
+      photoInput.value = '';
+      setPhotoPreview('');
+    });
+
+    function resetForm() {
+      form.reset();
+      editIdInput.value = '';
+      setPhotoPreview('');
+      formTitle.textContent = '➕ አዲስ ተማሪ መዝግብ';
+      submitBtn.textContent = 'ተማሪውን መዝግብ';
+      cancelEditBtn.style.display = 'none';
+    }
+
+    cancelEditBtn.addEventListener('click', resetForm);
+
+    function renderStudents() {
+      const query = (searchInput.value || '').trim().toLowerCase();
+      const cls = filterClassSelect.value;
+      const students = getStudents().filter((s) => {
+        const matchClass = cls === 'ALL' || s.className === cls;
+        const hay = `${s.name || ''} ${s.baptismName || ''} ${s.id || ''}`.toLowerCase();
+        const matchQuery = !query || hay.includes(query);
+        return matchClass && matchQuery;
+      });
+
+      if (students.length === 0) {
+        listEl.innerHTML = '<p class="empty-state" style="padding: 1rem;">ምንም ተማሪ አልተገኘም።</p>';
+        return;
+      }
+
+      listEl.innerHTML = students.map((s) => {
+        const phones = [s.fatherPhone && `አባት: ${s.fatherPhone}`, s.motherPhone && `እናት: ${s.motherPhone}`]
+          .filter(Boolean).join(' | ');
+        return `
+          <div class="student-item">
+            <div class="student-left">
+              <img class="student-thumb" src="${escapeHtml(s.photo || DEFAULT_PHOTO)}" alt="${escapeHtml(s.name)}">
+              <div>
+                <strong>${escapeHtml(s.name)}</strong>
+                ${s.baptismName ? `<span style="font-size:0.8rem;color:var(--primary);"> (${escapeHtml(s.baptismName)})</span>` : ''}
+                <div class="student-meta">${escapeHtml(s.id)} • ${escapeHtml(s.className)}</div>
+                <div class="student-meta">${escapeHtml(s.gender || '')}${s.age ? ` • ${escapeHtml(s.age)} ዓመት` : ''}${phones ? ` • ${escapeHtml(phones)}` : ''}</div>
+              </div>
+            </div>
+            <div class="student-actions">
+              <button type="button" class="btn-small btn-qr" data-action="qr" data-id="${escapeHtml(s.id)}">QR</button>
+              <button type="button" class="btn-small btn-edit" data-action="edit" data-id="${escapeHtml(s.id)}">አርም</button>
+              <button type="button" class="btn-small btn-del" data-action="del" data-id="${escapeHtml(s.id)}">አጥፋ</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function showQR(student) {
+      document.getElementById('modal-photo').src = student.photo || DEFAULT_PHOTO;
+      document.getElementById('modal-name').textContent = student.name;
+      document.getElementById('modal-baptism').textContent = student.baptismName ? `የክርስትና ስም፡ ${student.baptismName}` : '';
+      document.getElementById('modal-id').textContent = student.id;
+      document.getElementById('modal-class').textContent = student.className;
+      const metaParts = [
+        student.gender,
+        student.age ? `${student.age} ዓመት` : '',
+        student.fatherPhone ? `አባት: ${student.fatherPhone}` : '',
+        student.motherPhone ? `እናት: ${student.motherPhone}` : ''
+      ].filter(Boolean);
+      document.getElementById('modal-meta').textContent = metaParts.join(' • ');
+
+      qrContainer.innerHTML = '';
+      if (typeof QRCode !== 'undefined') {
+        new QRCode(qrContainer, { text: student.id, width: 155, height: 155 });
+      } else {
+        qrContainer.innerHTML = `<p style="color:#b91c1c;font-size:0.85rem;">QR ላይብረሪ አልተጫነም። ID: <strong>${escapeHtml(student.id)}</strong></p>`;
+      }
+      modal.style.display = 'flex';
+    }
+
+    function closeModal() {
+      modal.style.display = 'none';
+    }
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      try {
+        const students = getStudents();
+        const editingId = editIdInput.value.trim();
+
+        const record = {
+          id: editingId || (() => {
+            const maxNum = students.reduce((acc, s) => {
+              const match = String(s.id || '').match(/(\d+)$/);
+              return Math.max(acc, match ? Number(match[1]) : 0);
+            }, 0);
+            return `MH-2026-${String(maxNum + 1).padStart(3, '0')}`;
+          })(),
+          photo: currentPhotoData,
+          name: document.getElementById('fullName').value.trim(),
+          age: Number(document.getElementById('age').value) || '',
+          gender: document.getElementById('gender').value,
+          className: document.getElementById('studentClass').value,
+          baptismName: document.getElementById('baptismName').value.trim(),
+          fatherPhone: document.getElementById('fatherPhone').value.trim(),
+          motherPhone: document.getElementById('motherPhone').value.trim()
+        };
+
+        if (!record.name) return;
+
+        const nextStudents = students.slice();
+        if (editingId) {
+          const idx = nextStudents.findIndex((s) => s.id === editingId);
+          if (idx !== -1) nextStudents[idx] = record;
+        } else {
+          nextStudents.push(record);
+        }
+
+        let persisted = saveStudents(nextStudents);
+        if (!persisted && record.photo) {
+          record.photo = '';
+          persisted = saveStudents(nextStudents);
+          if (persisted) {
+            showNotice('የማከማቻ ቦታ ስለሞላ ተማሪው ያለ ፎቶ ተመዝግቧል። ፎቶ ሳታስገቡ ይቀጥሉ ወይም Backup ያድርጉ።');
+          }
+        }
+        if (!persisted) {
+          showNotice('ማስጠንቀቂያ፡ መመዝገብ አልተቻለም፤ ብራውዘሩ ማከማቻ (localStorage) አልፈቀደም።');
+          return;
+        }
+
+        resetForm();
+        renderStudents();
+        if (!editingId) showQR(record);
+      } catch (_) {
+        showNotice('በመመዝገብ ሂደት ስህተት አጋጥሟል። እባክዎ እንደገና ይሞክሩ።');
+      }
+    });
+
+    listEl.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-action]');
+      if (!btn) return;
+      const action = btn.getAttribute('data-action');
+      const id = btn.getAttribute('data-id');
+      const students = getStudents();
+      const student = students.find((s) => s.id === id);
+      if (!student) return;
+
+      if (action === 'qr') {
+        showQR(student);
+      } else if (action === 'edit') {
+        editIdInput.value = student.id;
+        setPhotoPreview(student.photo || '');
+        document.getElementById('fullName').value = student.name || '';
+        document.getElementById('age').value = student.age || '';
+        document.getElementById('gender').value = student.gender || 'ወንድ';
+        document.getElementById('studentClass').value = student.className || 'ቤተ-ቅዱሳን (1)';
+        document.getElementById('baptismName').value = student.baptismName || '';
+        document.getElementById('fatherPhone').value = student.fatherPhone || '';
+        document.getElementById('motherPhone').value = student.motherPhone || '';
+        formTitle.textContent = `✏️ አርም (${student.id})`;
+        submitBtn.textContent = 'ለውጥ አስቀምጥ';
+        cancelEditBtn.style.display = 'inline-flex';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else if (action === 'del') {
+        if (!confirm('እርግጠኛ ነህ ይህን ተማሪ ማጥፋት ትፈልጋለህ?')) return;
+        saveStudents(students.filter((s) => s.id !== id));
+        renderStudents();
+      }
+    });
+
+    searchInput.addEventListener('input', renderStudents);
+    filterClassSelect.addEventListener('change', renderStudents);
+
+    document.getElementById('print-btn').addEventListener('click', () => window.print());
+    document.getElementById('close-modal-btn').addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeModal();
+    });
+
+    document.getElementById('backup-btn').addEventListener('click', () => {
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        students: getStudents(),
+        attendance: getAttendance()
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `meserete-hiwot-backup-${getTodayKey()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById('restore-input').addEventListener('change', (event) => {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          if (Array.isArray(data.students)) saveStudents(data.students);
+          if (Array.isArray(data.attendance)) saveAttendance(data.attendance);
+          renderStudents();
+          alert('ዳታው በተሳካ ሁኔታ ተመልሷል።');
+        } catch (_) {
+          alert('የJSON ፋይል ትክክል አይደለም።');
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    renderStudents();
+  </script>
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <span class="footer-cross">✝</span>
+      <div>
+        <strong>መሰረተ ሕይወት ሰንበት ት/ቤት</strong>
+        <p>የተማሪዎች እና የአቴንዳንስ አስተዳደር ሲስተም</p>
+      </div>
+    </div>
+    <div class="footer-links">
+      <a href="index.html">መነሻ</a>
+      <a href="students.html">ተማሪዎች</a>
+      <a href="scan.html">QR ስካን</a>
+      <a href="reports.html">ሪፖርት</a>
+    </div>
+    <div class="footer-bottom">
+      <span>© <span class="current-year"></span> መሰረተ ሕይወት</span>
+      <span>በፍቅር እና በአገልግሎት</span>
+    </div>
+  </div>
+</footer>
+
+  
+  <script>
+    document.querySelectorAll('.current-year').forEach((el) => {
+      el.textContent = new Date().getFullYear();
+    });
+    (() => {
+      const toggle = document.querySelector('.nav-toggle');
+      const links = document.querySelector('.nav-links');
+      if (!toggle || !links) return;
+      toggle.addEventListener('click', () => {
+        const open = toggle.getAttribute('aria-expanded') === 'true';
+        toggle.setAttribute('aria-expanded', String(!open));
+        links.classList.toggle('is-open', !open);
+        toggle.setAttribute('aria-label', open ? 'ምናሌ ክፈት' : 'ምናሌ ዝጋ');
+      });
+      links.querySelectorAll('a').forEach((link) => {
+        link.addEventListener('click', () => {
+          links.classList.remove('is-open');
+          toggle.setAttribute('aria-expanded', 'false');
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

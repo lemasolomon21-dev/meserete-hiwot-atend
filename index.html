@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#075985">
+  <title>መሰረተ ሕይወት ሰንበት ት/ቤት - አቴንዳንስ</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <nav class="main-nav" aria-label="ዋና ምናሌ">
+  <div class="nav-inner">
+    <a class="nav-brand" href="index.html"><span class="brand-mark">✝</span><span>መሰረተ ሕይወት</span></a>
+    <button class="nav-toggle" type="button" aria-label="ምናሌ ክፈት" aria-expanded="false" aria-controls="primary-links">
+      <span></span><span></span><span></span>
+    </button>
+    <div class="nav-links" id="primary-links">
+      <a href="index.html" class="nav-item "><span>⌂</span> መነሻ</a>
+      <a href="scan.html" class="nav-item "><span>▦</span> ስካን</a>
+      <a href="students.html" class="nav-item "><span>♙</span> ተማሪዎች</a>
+      <a href="reports.html" class="nav-item "><span>▤</span> ሪፖርት</a>
+    </div>
+  </div>
+</nav>
+
+  <header class="top-bar">
+    <div class="header-content">
+      <div class="logo-container">
+        <img src="assets/logo.png" alt="መሰረተ ሕይወት ሰንበት ት/ቤት አርማ" class="church-logo">
+      </div>
+      <div class="header-text">
+        <h2>መሰረተ ሕይወት ሰንበት ት/ቤት</h2>
+        <h1>QR አቴንዳንስ ሲስተም</h1>
+        <p id="today-date">ዛሬ - ሰንበት</p>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="stats-grid">
+      <div class="stat-card">
+        <span class="stat-label">ጠቅላላ ተማሪ</span>
+        <strong id="total-students" class="stat-value">0</strong>
+      </div>
+      <div class="stat-card success">
+        <span class="stat-label">ዛሬ የተገኙ</span>
+        <strong id="present-today" class="stat-value">0</strong>
+      </div>
+      <div class="stat-card danger">
+        <span class="stat-label">ያልተገኙ</span>
+        <strong id="absent-today" class="stat-value">0</strong>
+      </div>
+    </section>
+
+    <section class="actions">
+      <a href="scan.html" class="btn btn-primary">📷 QR ስካን ጀምር</a>
+      <a href="students.html" class="btn btn-secondary">➕ ተማሪ መዝግብ</a>
+    </section>
+
+    <section class="recent-section">
+      <h2>ዛሬ በQR የተመዘገቡ</h2>
+      <ul id="recent-list" class="recent-list">
+        <li class="empty-state">ገና ምንም አቴንዳንስ አልተመዘገበም።</li>
+      </ul>
+    </section>
+  </main>
+<script src="app.js"></script>
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <span class="footer-cross">✝</span>
+      <div>
+        <strong>መሰረተ ሕይወት ሰንበት ት/ቤት</strong>
+        <p>የተማሪዎች እና የአቴንዳንስ አስተዳደር ሲስተም</p>
+      </div>
+    </div>
+    <div class="footer-links">
+      <a href="index.html">መነሻ</a>
+      <a href="students.html">ተማሪዎች</a>
+      <a href="scan.html">QR ስካን</a>
+      <a href="reports.html">ሪፖርት</a>
+    </div>
+    <div class="footer-bottom">
+      <span>© <span class="current-year"></span> መሰረተ ሕይወት</span>
+      <span>በፍቅር እና በአገልግሎት</span>
+    </div>
+  </div>
+</footer>
+
+  
+  <script>
+    document.querySelectorAll('.current-year').forEach((el) => {
+      el.textContent = new Date().getFullYear();
+    });
+    (() => {
+      const toggle = document.querySelector('.nav-toggle');
+      const links = document.querySelector('.nav-links');
+      if (!toggle || !links) return;
+      toggle.addEventListener('click', () => {
+        const open = toggle.getAttribute('aria-expanded') === 'true';
+        toggle.setAttribute('aria-expanded', String(!open));
+        links.classList.toggle('is-open', !open);
+        toggle.setAttribute('aria-label', open ? 'ምናሌ ክፈት' : 'ምናሌ ዝጋ');
+      });
+      links.querySelectorAll('a').forEach((link) => {
+        link.addEventListener('click', () => {
+          links.classList.remove('is-open');
+          toggle.setAttribute('aria-expanded', 'false');
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

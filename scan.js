@@ -46,9 +46,23 @@ function renderTodayScanned() {
     .join('');
 }
 
-function recordAttendance(studentId) {
+async function recordAttendance(studentId) {
   const code = String(studentId || '').trim();
-  const student = getStudents().find((s) => s.id === code);
+  let students = getStudents();
+
+  if (typeof fetchStudentsFromCloud === 'function') {
+    const cloudStudents = await fetchStudentsFromCloud();
+    if (Array.isArray(cloudStudents) && cloudStudents.length > 0) {
+      students = cloudStudents.map((s) => ({
+        id: String(s.id),
+        name: s.full_name || s.name || '',
+        className: s.class_group || s.className || '',
+        phone: s.phone || ''
+      }));
+    }
+  }
+
+  const student = students.find((s) => s.id === code);
 
   if (!student) {
     showStatus(`❌ "${code}" የተባለ የተመዘገበ ተማሪ አልተገኘም።`, 'error');
@@ -65,16 +79,22 @@ function recordAttendance(studentId) {
     return;
   }
 
-  attendance.push({
+  const newRecord = {
     id: student.id,
     name: student.name,
     className: student.className,
     date: todayKey,
     time: timeStr,
     status: 'Present'
-  });
+  };
 
+  attendance.push(newRecord);
   saveAttendance(attendance);
+
+  if (typeof recordAttendanceCloud === 'function') {
+    await recordAttendanceCloud(student.id, todayKey, 'Present');
+  }
+
   playBeep();
   showStatus(`✅ ${student.name} (${student.id}) በሰዓቱ ተመዝግቧል!`, 'success');
   renderTodayScanned();
@@ -120,4 +140,32 @@ async function stopScanner() {
 
 startBtn.addEventListener('click', startScanner);
 stopBtn.addEventListener('click', stopScanner);
-renderTodayScanned();
+
+(async () => {
+  if (typeof fetchAttendanceFromCloud === 'function') {
+    const cloudAttendance = await fetchAttendanceFromCloud();
+    if (Array.isArray(cloudAttendance) && cloudAttendance.length > 0) {
+      const localAttendance = getAttendance();
+      const merged = [...localAttendance];
+      for (const row of cloudAttendance) {
+        const exists = merged.some(
+          (r) => String(r.id) === String(row.student_id) && String(r.date) === String(row.eth_date)
+        );
+        if (!exists) {
+          merged.push({
+            id: String(row.student_id),
+            name: row.student_name || String(row.student_id),
+            className: row.class_group || '',
+            date: String(row.eth_date),
+            time: row.recorded_at
+              ? new Date(row.recorded_at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })
+              : '',
+            status: row.status || 'Present'
+          });
+        }
+      }
+      saveAttendance(merged);
+    }
+  }
+  renderTodayScanned();
+})();

@@ -116,7 +116,7 @@ async function syncStudentsToCloud(students) {
     id: String(s.id),
     full_name: s.name || s.fullName || '',
     class_group: s.className || s.classGroup || '',
-    phone: s.phone || ''
+    phone: s.fatherPhone || s.motherPhone || s.phone || ''
   }));
   const { error } = await sbClient.from('students').upsert(rows, { onConflict: 'id' });
   if (error) console.warn('Students sync error:', error.message);

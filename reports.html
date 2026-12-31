@@ -20,8 +20,8 @@
     }
     .filter-card label { display: block; font-size: 0.8rem; font-weight: 700; margin-bottom: 0.25rem; color: var(--navy); }
     .filter-card input, .filter-card select { width: 100%; padding: 0.55rem; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.95rem; background: #fff; }
-    .actions-row { display: flex; gap: 0.5rem; margin-bottom: 1rem; }
-    .actions-row button { flex: 1; cursor: pointer; }
+    .actions-row { display: flex; gap: 0.5rem; margin-bottom: 1rem; flex-wrap: wrap; }
+    .actions-row button { flex: 1; cursor: pointer; min-width: 140px; }
     .table-wrap { background: #fff; border-radius: 12px; overflow-x: auto; box-shadow: 0 2px 6px rgba(2, 132, 199, 0.08); }
     table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
     th, td { padding: 0.7rem; text-align: left; border-bottom: 1px solid #e2e8f0; white-space: nowrap; }
@@ -31,19 +31,19 @@
 <body>
 
   <nav class="main-nav" aria-label="ዋና ምናሌ">
-  <div class="nav-inner">
-    <a class="nav-brand" href="index.html"><span class="brand-mark">✝</span><span>መሰረተ ሕይወት</span></a>
-    <button class="nav-toggle" type="button" aria-label="ምናሌ ክፈት" aria-expanded="false" aria-controls="primary-links">
-      <span></span><span></span><span></span>
-    </button>
-    <div class="nav-links" id="primary-links">
-      <a href="index.html" class="nav-item "><span>⌂</span> መነሻ</a>
-      <a href="scan.html" class="nav-item "><span>▦</span> ስካን</a>
-      <a href="students.html" class="nav-item "><span>♙</span> ተማሪዎች</a>
-      <a href="reports.html" class="nav-item active"><span>▤</span> ሪፖርት</a>
+    <div class="nav-inner">
+      <a class="nav-brand" href="index.html"><span class="brand-mark">✝</span><span>መሰረተ ሕይወት</span></a>
+      <button class="nav-toggle" type="button" aria-label="ምናሌ ክፈት" aria-expanded="false" aria-controls="primary-links">
+        <span></span><span></span><span></span>
+      </button>
+      <div class="nav-links" id="primary-links">
+        <a href="index.html" class="nav-item"><span>⌂</span> መነሻ</a>
+        <a href="scan.html" class="nav-item"><span>▦</span> ስካን</a>
+        <a href="students.html" class="nav-item"><span>♙</span> ተማሪዎች</a>
+        <a href="reports.html" class="nav-item active"><span>▤</span> ሪፖርት</a>
+      </div>
     </div>
-  </div>
-</nav>
+  </nav>
 
   <header class="top-bar">
     <div class="header-content">
@@ -107,6 +107,56 @@
       </table>
     </section>
   </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <span class="footer-cross">✝</span>
+        <div>
+          <strong>መሰረተ ሕይወት ሰንበት ት/ቤት</strong>
+          <p>የተማሪዎች እና የአቴንዳንስ አስተዳደር ሲስተም</p>
+        </div>
+      </div>
+      <div class="footer-links">
+        <a href="index.html">መነሻ</a>
+        <a href="students.html">ተማሪዎች</a>
+        <a href="scan.html">QR ስካን</a>
+        <a href="reports.html">ሪፖርት</a>
+      </div>
+      <div class="footer-bottom">
+        <span>© <span class="current-year"></span> መሰረተ ሕይወት</span>
+        <span>በፍቅር እና በአገልግሎት</span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    document.querySelectorAll('.current-year').forEach((el) => {
+      el.textContent = new Date().getFullYear();
+    });
+    (() => {
+      const toggle = document.querySelector('.nav-toggle');
+      const links = document.querySelector('.nav-links');
+      if (!toggle || !links) return;
+      toggle.addEventListener('click', () => {
+        const open = toggle.getAttribute('aria-expanded') === 'true';
+        toggle.setAttribute('aria-expanded', String(!open));
+        links.classList.toggle('is-open', !open);
+        toggle.setAttribute('aria-label', open ? 'ምናሌ ክፈት' : 'ምናሌ ዝጋ');
+      });
+      links.querySelectorAll('a').forEach((link) => {
+        link.addEventListener('click', () => {
+          links.classList.remove('is-open');
+          toggle.setAttribute('aria-expanded', 'false');
+        });
+      });
+    })();
+  </script>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
+  <script src="app.js"></script>
+
   <script>
     const dateInput = document.getElementById('filter-date');
     const classSelect = document.getElementById('filter-class');
@@ -143,10 +193,10 @@
       tbody.innerHTML = rows.map((r) => `
         <tr>
           <td>${escapeHtml(formatRecordDateEt(r.date))}</td>
-          <td>${escapeHtml(r.time)}</td>
+          <td>${escapeHtml(r.time || '')}</td>
           <td>${escapeHtml(r.id)}</td>
           <td>${escapeHtml(r.name)}</td>
-          <td>${escapeHtml(r.className)}</td>
+          <td>${escapeHtml(r.className || '')}</td>
           <td>✅ ${escapeHtml(r.status || 'Present')}</td>
         </tr>
       `).join('');
@@ -180,7 +230,7 @@
           return [
             r.date,
             `"${String(formatRecordDateEt(r.date)).replace(/"/g, '""')}"`,
-            r.time,
+            r.time || '',
             r.id,
             `"${String(r.name ?? '').replace(/"/g, '""')}"`,
             `"${String(s.baptismName ?? '').replace(/"/g, '""')}"`,
@@ -212,54 +262,9 @@
     });
 
     renderReport();
+    if (typeof pullCloudDataToLocal === 'function') {
+      pullCloudDataToLocal().then(() => renderReport());
+    }
   </script>
-<footer class="site-footer">
-  <div class="footer-inner">
-    <div class="footer-brand">
-      <span class="footer-cross">✝</span>
-      <div>
-        <strong>መሰረተ ሕይወት ሰንበት ት/ቤት</strong>
-        <p>የተማሪዎች እና የአቴንዳንስ አስተዳደር ሲስተም</p>
-      </div>
-    </div>
-    <div class="footer-links">
-      <a href="index.html">መነሻ</a>
-      <a href="students.html">ተማሪዎች</a>
-      <a href="scan.html">QR ስካን</a>
-      <a href="reports.html">ሪፖርት</a>
-    </div>
-    <div class="footer-bottom">
-      <span>© <span class="current-year"></span> መሰረተ ሕይወት</span>
-      <span>በፍቅር እና በአገልግሎት</span>
-    </div>
-  </div>
-</footer>
-
-  
-  <script>
-    document.querySelectorAll('.current-year').forEach((el) => {
-      el.textContent = new Date().getFullYear();
-    });
-    (() => {
-      const toggle = document.querySelector('.nav-toggle');
-      const links = document.querySelector('.nav-links');
-      if (!toggle || !links) return;
-      toggle.addEventListener('click', () => {
-        const open = toggle.getAttribute('aria-expanded') === 'true';
-        toggle.setAttribute('aria-expanded', String(!open));
-        links.classList.toggle('is-open', !open);
-        toggle.setAttribute('aria-label', open ? 'ምናሌ ክፈት' : 'ምናሌ ዝጋ');
-      });
-      links.querySelectorAll('a').forEach((link) => {
-        link.addEventListener('click', () => {
-          links.classList.remove('is-open');
-          toggle.setAttribute('aria-expanded', 'false');
-        });
-      });
-    })();
-  </script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="supabase-config.js"></script>
-<script src="app.js"></script>
 </body>
 </html>
